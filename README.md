@@ -69,3 +69,7 @@ python3 skills/criar-landing-page/scripts/conferir.py index.html
 ## Antes de instalar skill dos outros
 
 Skill pode trazer scripts e mandar o agente rodar comandos na sua máquina. Leia a pasta inteira antes de instalar, esta inclusive.
+
+## Licença
+
+MIT: pode usar, copiar e mudar à vontade, inclusive em projeto comercial. Veja o arquivo [LICENSE](LICENSE).

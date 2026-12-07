@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caniva: o check-up do cão idoso agora também procura câncer</title>
+<style>
+  :root {
+    --principal: #e4572e;
+    --destaque: #2e86ab;
+    --fundo: #fbfaf7;
+    --tinta: #16181d;
+    --apoio: #5b6170;
+    --linha: #e6e3dc;
+    --escuro: #0f1115;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--fundo); color: var(--tinta); font-family: "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.55; overflow-x: hidden; }
+  h1, h2, h3 { line-height: 1.08; margin: 0 0 14px; letter-spacing: -0.02em; }
+  h1 { font-size: clamp(40px, 6vw, 76px); font-weight: 800; }
+  h2 { font-size: clamp(30px, 3.6vw, 46px); font-weight: 800; }
+  h3 { font-size: 21px; font-weight: 700; }
+  p { margin: 0 0 12px; }
+  img { display: block; max-width: 100%; }
+  .faixa { max-width: 1120px; margin: 0 auto; padding: 104px 24px; }
+  .selo { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--destaque); margin-bottom: 18px; }
+  .botao { display: inline-block; background: var(--principal); color: #fff; text-decoration: none; font-weight: 700; padding: 16px 30px; border-radius: 999px; box-shadow: 0 12px 30px -10px var(--principal); transition: transform .2s; }
+  .botao:hover { transform: translateY(-2px); }
+  .botao.leve { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.55); box-shadow: none; margin-left: 10px; }
+
+  /* topo com parallax: cada camada tem data-velocidade (0 = parada, 0.5 = metade da rolagem) */
+  .topo { position: relative; min-height: 100vh; overflow: hidden; color: #fff; display: flex; align-items: center; background: var(--escuro); }
+  .camada { position: absolute; will-change: transform; }
+  .camada.fundo { inset: -12% 0 -12% 0; }
+  .camada.fundo img { width: 100%; height: 100%; object-fit: cover; }
+  .camada.veu { inset: 0; background: linear-gradient(100deg, rgba(10,12,16,.92) 0%, rgba(10,12,16,.62) 46%, rgba(10,12,16,.10) 100%); }
+  .camada.destaque { right: 6%; top: 15vh; width: min(34vw, 440px); height: 68vh; }
+  .camada.destaque img { width: 100%; height: 100%; object-fit: cover; border-radius: 28px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.7); }
+  .chip { position: absolute; background: rgba(255,255,255,.96); color: var(--tinta); border-radius: 16px; padding: 14px 18px; font-weight: 700; font-size: 15px; box-shadow: 0 20px 40px -20px rgba(0,0,0,.6); }
+  .chip small { display: block; font-weight: 500; color: var(--apoio); font-size: 12px; }
+  .chip.um { right: calc(6% + min(34vw, 440px) - 70px); top: 64vh; z-index: 3; }
+  .chip.dois { right: 3%; top: 10vh; z-index: 3; }
+  .topo .texto { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 120px 24px; width: 100%; }
+  .topo .texto > div { max-width: 540px; }
+  .topo p.apoio { font-size: 20px; color: rgba(255,255,255,.82); margin-bottom: 30px; }
+
+  /* entrada suave das seções */
+  .surge { opacity: 0; transform: translateY(36px); transition: opacity .8s ease, transform .8s ease; }
+  .surge.visivel { opacity: 1; transform: none; }
+
+  .grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 36px; }
+  .cartao { background: #fff; border: 1px solid var(--linha); border-radius: 22px; padding: 28px; }
+  .cartao p { color: var(--apoio); margin: 0; }
+  .passo { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--principal); color: #fff; font-weight: 800; margin-bottom: 16px; }
+
+  /* tela do produto, feita em HTML (texto nítido), dentro de uma moldura de celular */
+  .produto { display: grid; grid-template-columns: 1.1fr .9fr; gap: 72px; align-items: center; }
+  .visual { position: relative; }
+  .apoio-img { border-radius: 28px; overflow: hidden; box-shadow: 0 40px 70px -40px rgba(0,0,0,.5); }
+  .apoio-img img { width: 100%; height: 520px; object-fit: cover; }
+  .celular { width: 260px; position: absolute; right: -48px; bottom: -64px; background: #111; border-radius: 40px; padding: 12px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); }
+  .tela { background: #fff; border-radius: 30px; padding: 20px 16px; min-height: 380px; }
+  .tela .cab { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--destaque); }
+  .tela .tit { font-size: 20px; font-weight: 800; margin: 8px 0 16px; }
+  .tela .item { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--linha); font-size: 14px; }
+  .tela .item b { color: var(--tinta); }
+  .tela .item span { color: var(--apoio); text-align: right; }
+  .tela .status { margin-top: 18px; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--principal) 12%, white); color: var(--tinta); font-weight: 700; font-size: 14px; }
+
+  .numeros { background: var(--escuro); color: #fff; }
+  .numeros .grade { text-align: center; }
+  .numero { font-size: clamp(44px, 5vw, 64px); font-weight: 800; color: var(--destaque); line-height: 1; margin-bottom: 10px; }
+  .numeros p { color: rgba(255,255,255,.72); }
+  .fala { font-size: 17px; color: var(--tinta); margin-bottom: 18px; }
+  .autor { display: flex; align-items: center; gap: 12px; }
+  .inicial { width: 42px; height: 42px; border-radius: 50%; background: var(--destaque); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .autor small { display: block; color: var(--apoio); }
+
+  .plano { display: flex; flex-direction: column; }
+  .plano .preco { font-size: 38px; font-weight: 800; margin: 6px 0 8px; }
+  .plano.destaque-plano { border: 2px solid var(--principal); box-shadow: 0 30px 60px -40px var(--principal); }
+  .plano ul { margin: 14px 0 22px; padding-left: 18px; color: var(--apoio); }
+  .plano .botao { margin-top: auto; text-align: center; }
+
+  details { border-top: 1px solid var(--linha); padding: 18px 0; }
+  summary { font-weight: 700; font-size: 18px; cursor: pointer; }
+  details p { color: var(--apoio); margin-top: 10px; }
+
+  .lista { background: linear-gradient(120deg, var(--principal), var(--destaque)); color: #fff; border-radius: 32px; padding: 64px; text-align: center; }
+  .lista form { display: flex; gap: 12px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
+  .lista input { padding: 16px 20px; border-radius: 999px; border: 0; min-width: 300px; font-size: 16px; }
+  .lista button { padding: 16px 28px; border-radius: 999px; border: 0; background: var(--escuro); color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; }
+  .lista .ok { display: none; margin-top: 18px; font-weight: 700; }
+  .rodape { text-align: center; color: var(--apoio); font-size: 14px; padding: 48px 24px 64px; }
+  .rodape .botao { margin: 18px 0 26px; }
+
+  @media (max-width: 860px) {
+    .grade, .produto { grid-template-columns: 1fr; }
+    .camada.destaque, .chip { display: none; }
+    .botao.leve { margin: 12px 0 0; }
+    .celular { position: relative; right: auto; bottom: auto; margin: -80px auto 0; }
+    .lista { padding: 40px 22px; }
+    .lista input { min-width: 0; width: 100%; }
+  }
+  /* quem pede menos movimento no sistema não vê parallax nem animação */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .surge { opacity: 1; transform: none; transition: none; }
+    .camada { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="camada fundo" data-velocidade="0.35"><img src="imagens/fundo.jpg" alt="Consultório veterinário moderno com iluminação natural suave"></div>
+  <div class="camada veu"></div>
+  <div class="camada destaque" data-velocidade="-0.12"><img src="imagens/destaque.jpg" alt="Cão idoso em retrato próximo sob luz natural"></div>
+  <div class="chip um" data-velocidade="-0.25">2 ml de sangue<small>Colhidos na consulta</small></div>
+  <div class="chip dois" data-velocidade="-0.4">5 dias úteis<small>Até o laudo no app</small></div>
+  <div class="texto" data-velocidade="0.15"><div>
+    <span class="selo">Caniva</span>
+    <h1>O check-up do cão idoso agora também procura câncer.</h1>
+    <p class="apoio">Um exame de sangue colhido na própria clínica veterinária. A IA procura sinais de câncer no DNA que circula no sangue, e o laudo vai para o veterinário e para o app do tutor.</p>
+    <a class="botao" href="#lista">Entrar na lista de espera</a><a class="botao leve" href="#como-funciona">Como funciona</a>
+  </div></div>
+</header>
+
+<section class="faixa surge" id="como-funciona">
+  <span class="selo">Como funciona</span>
+  <h2>Do consultório ao app do tutor</h2>
+  <div class="grade">
+    <div class="cartao"><div class="passo">1</div><h3>Coleta na clínica</h3><p>O veterinário colhe 2 ml de sangue na própria clínica durante a consulta.</p></div>
+    <div class="cartao"><div class="passo">2</div><h3>Análise por IA</h3><p>A IA procura sinais de câncer no DNA que circula no sangue da amostra.</p></div>
+    <div class="cartao"><div class="passo">3</div><h3>Laudo compartilhado</h3><p>Em até 5 dias úteis, o laudo vai para o veterinário e aparece no app do tutor.</p></div>
+  </div>
+</section>
+
+<section class="faixa produto surge" id="produto">
+  <div class="visual">
+    <div class="apoio-img"><img src="imagens/apoio.jpg" alt="Tutor olhando o celular ao lado de seu cão idoso"></div>
+    <div class="celular"><div class="tela">
+      <div class="cab">Caniva</div>
+      <div class="tit">Laudo do Thor</div>
+      <div class="item"><b>Coleta</b><span>12/11, Clínica Vila Pet</span></div>
+      <div class="item"><b>Análise</b><span>concluída</span></div>
+      <div class="item"><b>Próximo exame</b><span>maio</span></div>
+      <div class="status">Laudo enviado para a veterinária</div>
+    </div></div>
+  </div>
+  <div>
+    <span class="selo">App do tutor</span>
+    <h2>O laudo no celular, junto com o seu veterinário</h2>
+    <p style="color:var(--apoio); font-size: 18px">Feito para tutores de cães a partir de 7 anos e clínicas veterinárias. Assim que a análise fica pronta, o laudo é enviado ao veterinário, que decide o próximo passo, e aparece no app do tutor.</p>
+  </div>
+</section>
+
+<section class="numeros"><div class="faixa surge">
+  <h2>O exame em números</h2>
+  <div class="grade">
+    <div><div class="numero">2 ml</div><p>de sangue, colhidos na consulta</p></div>
+    <div><div class="numero">5 dias úteis</div><p>até o laudo</p></div>
+    <div><div class="numero">48</div><p>clínicas parceiras em São Paulo e Campinas</p></div>
+  </div>
+</div></section>
+
+<section class="faixa surge" id="depoimentos">
+  <span class="selo">Quem já usa</span>
+  <h2>Tutores e veterinários que já acompanham</h2>
+  <div class="grade">
+    <div class="cartao"><p class="fala">“Colhi junto com a vacina anual e o laudo chegou no app em cinco dias.”</p><div class="autor"><div class="inicial">A</div><div><b>Ana Lúcia</b><small>Tutora do Thor, São Paulo</small></div></div></div>
+    <div class="cartao"><p class="fala">“Uso nos pacientes acima de sete anos, junto com o check-up de rotina.”</p><div class="autor"><div class="inicial">R</div><div><b>Dra. Renata Moraes</b><small>Veterinária, Campinas</small></div></div></div>
+    <div class="cartao"><p class="fala">“Ver o laudo no celular me deixou mais tranquilo pra conversar com a veterinária.”</p><div class="autor"><div class="inicial">P</div><div><b>Paulo Andrade</b><small>Tutor da Mel, São Paulo</small></div></div></div>
+  </div>
+</section>
+
+<section class="faixa surge" id="planos">
+  <span class="selo">Planos</span>
+  <h2>Opções para tutores e clínicas</h2>
+  <div class="grade">
+    <div class="cartao plano"><h3>Exame avulso</h3><div class="preco">R$ 690</div><p>Um exame na clínica parceira.</p><ul><li>Um exame</li><li>Laudo no app</li></ul><a class="botao" href="#lista">Entrar na lista de espera</a></div>
+    <div class="cartao plano destaque-plano"><h3>Acompanhamento</h3><div class="preco">R$ 1.190</div><p>Por ano.</p><ul><li>Dois exames por ano</li><li>Lembrete da próxima coleta</li></ul><a class="botao" href="#lista">Entrar na lista de espera</a></div>
+    <div class="cartao plano"><h3>Para clínicas</h3><div class="preco">Sob consulta</div><p>Para clínicas veterinárias.</p><ul><li>Kit de coleta</li><li>Painel da clínica</li></ul><a class="botao" href="#lista">Entrar na lista de espera</a></div>
+  </div>
+</section>
+
+<section class="faixa surge" id="perguntas">
+  <span class="selo">Perguntas frequentes</span>
+  <h2>Dúvidas sobre o exame</h2>
+  <details open><summary>Onde faço o exame?</summary><p>Em uma das clínicas parceiras.</p></details>
+  <details><summary>Em quanto tempo sai o laudo?</summary><p>Em até 5 dias úteis, no app.</p></details>
+  <details><summary>Substitui o veterinário?</summary><p>Não. O laudo vai para o veterinário, que decide o próximo passo.</p></details>
+</section>
+
+<section class="faixa surge" id="lista">
+  <div class="lista">
+    <h2>Entrar na lista de espera</h2>
+    <p>A Caniva chega a novas cidades em 2027.</p>
+    <form id="form-lista"><input type="email" required placeholder="seu@email.com" aria-label="Seu e-mail"><button type="submit">Entrar na lista</button></form>
+    <p class="ok" id="ok-lista">Pronto! Você está na lista.</p>
+  </div>
+</section>
+
+<footer class="rodape" id="rodape">
+  <h2 style="color:var(--tinta)">Caniva</h2>
+  <a class="botao" href="#lista">Entrar na lista de espera</a>
+  <p>Caniva é uma startup fictícia, criada para uma aula do Let's Data. Nada aqui é um serviço real.</p>
+</footer>
+
+<script>
+  // parallax: move cada camada do topo numa velocidade; não roda pra quem pede menos movimento
+  const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const camadas = [...document.querySelectorAll('[data-velocidade]')];
+  function mover() {
+    const y = window.scrollY;
+    if (y > window.innerHeight * 1.4) return;
+    camadas.forEach(c => { c.style.transform = 'translate3d(0,' + (y * parseFloat(c.dataset.velocidade)) + 'px,0)'; });
+  }
+  if (!calmo) { window.addEventListener('scroll', mover, { passive: true }); mover(); }
+  // seções surgem quando entram na tela
+  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visivel'); obs.unobserve(e.target); } }), { threshold: 0.15 });
+  document.querySelectorAll('.surge').forEach(s => obs.observe(s));
+  // lista de espera: só mostra a mensagem; nada é enviado
+  document.getElementById('form-lista').addEventListener('submit', ev => { ev.preventDefault(); document.getElementById('ok-lista').style.display = 'block'; });
+</script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NOME}}: {{PROMESSA_CURTA}}</title>
+<style>
+  :root {
+    --principal: {{COR_PRINCIPAL}};
+    --destaque: {{COR_DESTAQUE}};
+    --fundo: #fbfaf7;
+    --tinta: #16181d;
+    --apoio: #5b6170;
+    --linha: #e6e3dc;
+    --escuro: #0f1115;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--fundo); color: var(--tinta); font-family: "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.55; overflow-x: hidden; }
+  h1, h2, h3 { line-height: 1.08; margin: 0 0 14px; letter-spacing: -0.02em; }
+  h1 { font-size: clamp(40px, 6vw, 76px); font-weight: 800; }
+  h2 { font-size: clamp(30px, 3.6vw, 46px); font-weight: 800; }
+  h3 { font-size: 21px; font-weight: 700; }
+  p { margin: 0 0 12px; }
+  img { display: block; max-width: 100%; }
+  .faixa { max-width: 1120px; margin: 0 auto; padding: 104px 24px; }
+  .selo { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--destaque); margin-bottom: 18px; }
+  .botao { display: inline-block; background: var(--principal); color: #fff; text-decoration: none; font-weight: 700; padding: 16px 30px; border-radius: 999px; box-shadow: 0 12px 30px -10px var(--principal); transition: transform .2s; }
+  .botao:hover { transform: translateY(-2px); }
+  .botao.leve { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.55); box-shadow: none; margin-left: 10px; }
+
+  /* topo com parallax: cada camada tem data-velocidade (0 = parada, 0.5 = metade da rolagem) */
+  .topo { position: relative; min-height: 100vh; overflow: hidden; color: #fff; display: flex; align-items: center; background: var(--escuro); }
+  .camada { position: absolute; will-change: transform; }
+  .camada.fundo { inset: -12% 0 -12% 0; }
+  .camada.fundo img { width: 100%; height: 100%; object-fit: cover; }
+  .camada.veu { inset: 0; background: linear-gradient(100deg, rgba(10,12,16,.92) 0%, rgba(10,12,16,.62) 46%, rgba(10,12,16,.10) 100%); }
+  .camada.destaque { right: 6%; top: 15vh; width: min(34vw, 440px); height: 68vh; }
+  .camada.destaque img { width: 100%; height: 100%; object-fit: cover; border-radius: 28px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.7); }
+  .chip { position: absolute; background: rgba(255,255,255,.96); color: var(--tinta); border-radius: 16px; padding: 14px 18px; font-weight: 700; font-size: 15px; box-shadow: 0 20px 40px -20px rgba(0,0,0,.6); }
+  .chip small { display: block; font-weight: 500; color: var(--apoio); font-size: 12px; }
+  .chip.um { right: calc(6% + min(34vw, 440px) - 70px); top: 64vh; z-index: 3; }
+  .chip.dois { right: 3%; top: 10vh; z-index: 3; }
+  .topo .texto { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 120px 24px; width: 100%; }
+  .topo .texto > div { max-width: 540px; }
+  .topo p.apoio { font-size: 20px; color: rgba(255,255,255,.82); margin-bottom: 30px; }
+
+  /* entrada suave das seções */
+  .surge { opacity: 0; transform: translateY(36px); transition: opacity .8s ease, transform .8s ease; }
+  .surge.visivel { opacity: 1; transform: none; }
+
+  .grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 36px; }
+  .cartao { background: #fff; border: 1px solid var(--linha); border-radius: 22px; padding: 28px; }
+  .cartao p { color: var(--apoio); margin: 0; }
+  .passo { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--principal); color: #fff; font-weight: 800; margin-bottom: 16px; }
+
+  /* tela do produto, feita em HTML (texto nítido), dentro de uma moldura de celular */
+  .produto { display: grid; grid-template-columns: 1.1fr .9fr; gap: 72px; align-items: center; }
+  .visual { position: relative; }
+  .apoio-img { border-radius: 28px; overflow: hidden; box-shadow: 0 40px 70px -40px rgba(0,0,0,.5); }
+  .apoio-img img { width: 100%; height: 520px; object-fit: cover; }
+  .celular { width: 260px; position: absolute; right: -48px; bottom: -64px; background: #111; border-radius: 40px; padding: 12px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); }
+  .tela { background: #fff; border-radius: 30px; padding: 20px 16px; min-height: 380px; }
+  .tela .cab { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--destaque); }
+  .tela .tit { font-size: 20px; font-weight: 800; margin: 8px 0 16px; }
+  .tela .item { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--linha); font-size: 14px; }
+  .tela .item b { color: var(--tinta); }
+  .tela .item span { color: var(--apoio); text-align: right; }
+  .tela .status { margin-top: 18px; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--principal) 12%, white); color: var(--tinta); font-weight: 700; font-size: 14px; }
+
+  .numeros { background: var(--escuro); color: #fff; }
+  .numeros .grade { text-align: center; }
+  .numero { font-size: clamp(44px, 5vw, 64px); font-weight: 800; color: var(--destaque); line-height: 1; margin-bottom: 10px; }
+  .numeros p { color: rgba(255,255,255,.72); }
+  .fala { font-size: 17px; color: var(--tinta); margin-bottom: 18px; }
+  .autor { display: flex; align-items: center; gap: 12px; }
+  .inicial { width: 42px; height: 42px; border-radius: 50%; background: var(--destaque); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .autor small { display: block; color: var(--apoio); }
+
+  .plano { display: flex; flex-direction: column; }
+  .plano .preco { font-size: 38px; font-weight: 800; margin: 6px 0 8px; }
+  .plano.destaque-plano { border: 2px solid var(--principal); box-shadow: 0 30px 60px -40px var(--principal); }
+  .plano ul { margin: 14px 0 22px; padding-left: 18px; color: var(--apoio); }
+  .plano .botao { margin-top: auto; text-align: center; }
+
+  details { border-top: 1px solid var(--linha); padding: 18px 0; }
+  summary { font-weight: 700; font-size: 18px; cursor: pointer; }
+  details p { color: var(--apoio); margin-top: 10px; }
+
+  .lista { background: linear-gradient(120deg, var(--principal), var(--destaque)); color: #fff; border-radius: 32px; padding: 64px; text-align: center; }
+  .lista form { display: flex; gap: 12px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
+  .lista input { padding: 16px 20px; border-radius: 999px; border: 0; min-width: 300px; font-size: 16px; }
+  .lista button { padding: 16px 28px; border-radius: 999px; border: 0; background: var(--escuro); color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; }
+  .lista .ok { display: none; margin-top: 18px; font-weight: 700; }
+  .rodape { text-align: center; color: var(--apoio); font-size: 14px; padding: 48px 24px 64px; }
+  .rodape .botao { margin: 18px 0 26px; }
+
+  @media (max-width: 860px) {
+    .grade, .produto { grid-template-columns: 1fr; }
+    .camada.destaque, .chip { display: none; }
+    .botao.leve { margin: 12px 0 0; }
+    .celular { position: relative; right: auto; bottom: auto; margin: -80px auto 0; }
+    .lista { padding: 40px 22px; }
+    .lista input { min-width: 0; width: 100%; }
+  }
+  /* quem pede menos movimento no sistema não vê parallax nem animação */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .surge { opacity: 1; transform: none; transition: none; }
+    .camada { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="camada fundo" data-velocidade="0.35"><img src="imagens/fundo.jpg" alt="{{ALT_FUNDO}}"></div>
+  <div class="camada veu"></div>
+  <div class="camada destaque" data-velocidade="-0.12"><img src="imagens/destaque.jpg" alt="{{ALT_DESTAQUE}}"></div>
+  <div class="chip um" data-velocidade="-0.25">{{CHIP_1}}<small>{{CHIP_1_LEGENDA}}</small></div>
+  <div class="chip dois" data-velocidade="-0.4">{{CHIP_2}}<small>{{CHIP_2_LEGENDA}}</small></div>
+  <div class="texto" data-velocidade="0.15"><div>
+    <span class="selo">{{NOME}}</span>
+    <h1>{{PROMESSA}}</h1>
+    <p class="apoio">{{APOIO}}</p>
+    <a class="botao" href="#lista">{{BOTAO}}</a><a class="botao leve" href="#como-funciona">Como funciona</a>
+  </div></div>
+</header>
+
+<section class="faixa surge" id="como-funciona">
+  <span class="selo">Como funciona</span>
+  <h2>{{TITULO_PASSOS}}</h2>
+  <div class="grade">
+    <div class="cartao"><div class="passo">1</div><h3>{{PASSO_1_TITULO}}</h3><p>{{PASSO_1}}</p></div>
+    <div class="cartao"><div class="passo">2</div><h3>{{PASSO_2_TITULO}}</h3><p>{{PASSO_2}}</p></div>
+    <div class="cartao"><div class="passo">3</div><h3>{{PASSO_3_TITULO}}</h3><p>{{PASSO_3}}</p></div>
+  </div>
+</section>
+
+<section class="faixa produto surge" id="produto">
+  <div class="visual">
+    <div class="apoio-img"><img src="imagens/apoio.jpg" alt="{{ALT_APOIO}}"></div>
+    <div class="celular"><div class="tela">
+      <div class="cab">{{NOME}}</div>
+      <div class="tit">{{TELA_TITULO}}</div>
+      <div class="item"><b>{{TELA_ITEM_1}}</b><span>{{TELA_VALOR_1}}</span></div>
+      <div class="item"><b>{{TELA_ITEM_2}}</b><span>{{TELA_VALOR_2}}</span></div>
+      <div class="item"><b>{{TELA_ITEM_3}}</b><span>{{TELA_VALOR_3}}</span></div>
+      <div class="status">{{TELA_STATUS}}</div>
+    </div></div>
+  </div>
+  <div>
+    <span class="selo">{{SELO_PRODUTO}}</span>
+    <h2>{{TITULO_PRODUTO}}</h2>
+    <p style="color:var(--apoio); font-size: 18px">{{TEXTO_PRODUTO}}</p>
+  </div>
+</section>
+
+<section class="numeros"><div class="faixa surge">
+  <h2>{{TITULO_NUMEROS}}</h2>
+  <div class="grade">
+    <div><div class="numero">{{NUMERO_1}}</div><p>{{NUMERO_1_LEGENDA}}</p></div>
+    <div><div class="numero">{{NUMERO_2}}</div><p>{{NUMERO_2_LEGENDA}}</p></div>
+    <div><div class="numero">{{NUMERO_3}}</div><p>{{NUMERO_3_LEGENDA}}</p></div>
+  </div>
+</div></section>
+
+<section class="faixa surge" id="depoimentos">
+  <span class="selo">Quem já usa</span>
+  <h2>{{TITULO_DEPOIMENTOS}}</h2>
+  <div class="grade">
+    <div class="cartao"><p class="fala">“{{DEPOIMENTO_1}}”</p><div class="autor"><div class="inicial">{{INICIAL_1}}</div><div><b>{{AUTOR_1}}</b><small>{{PAPEL_1}}</small></div></div></div>
+    <div class="cartao"><p class="fala">“{{DEPOIMENTO_2}}”</p><div class="autor"><div class="inicial">{{INICIAL_2}}</div><div><b>{{AUTOR_2}}</b><small>{{PAPEL_2}}</small></div></div></div>
+    <div class="cartao"><p class="fala">“{{DEPOIMENTO_3}}”</p><div class="autor"><div class="inicial">{{INICIAL_3}}</div><div><b>{{AUTOR_3}}</b><small>{{PAPEL_3}}</small></div></div></div>
+  </div>
+</section>
+
+<section class="faixa surge" id="planos">
+  <span class="selo">Planos</span>
+  <h2>{{TITULO_PLANOS}}</h2>
+  <div class="grade">
+    <div class="cartao plano"><h3>{{PLANO_1}}</h3><div class="preco">{{PRECO_1}}</div><p>{{PLANO_1_DETALHE}}</p><ul>{{PLANO_1_ITENS}}</ul><a class="botao" href="#lista">{{BOTAO}}</a></div>
+    <div class="cartao plano destaque-plano"><h3>{{PLANO_2}}</h3><div class="preco">{{PRECO_2}}</div><p>{{PLANO_2_DETALHE}}</p><ul>{{PLANO_2_ITENS}}</ul><a class="botao" href="#lista">{{BOTAO}}</a></div>
+    <div class="cartao plano"><h3>{{PLANO_3}}</h3><div class="preco">{{PRECO_3}}</div><p>{{PLANO_3_DETALHE}}</p><ul>{{PLANO_3_ITENS}}</ul><a class="botao" href="#lista">{{BOTAO}}</a></div>
+  </div>
+</section>
+
+<section class="faixa surge" id="perguntas">
+  <span class="selo">Perguntas frequentes</span>
+  <h2>{{TITULO_PERGUNTAS}}</h2>
+  <details open><summary>{{PERGUNTA_1}}</summary><p>{{RESPOSTA_1}}</p></details>
+  <details><summary>{{PERGUNTA_2}}</summary><p>{{RESPOSTA_2}}</p></details>
+  <details><summary>{{PERGUNTA_3}}</summary><p>{{RESPOSTA_3}}</p></details>
+</section>
+
+<section class="faixa surge" id="lista">
+  <div class="lista">
+    <h2>{{TITULO_LISTA}}</h2>
+    <p>{{TEXTO_LISTA}}</p>
+    <form id="form-lista"><input type="email" required placeholder="seu@email.com" aria-label="Seu e-mail"><button type="submit">Entrar na lista</button></form>
+    <p class="ok" id="ok-lista">{{MENSAGEM_LISTA}}</p>
+  </div>
+</section>
+
+<footer class="rodape" id="rodape">
+  <h2 style="color:var(--tinta)">{{NOME}}</h2>
+  <a class="botao" href="#lista">{{BOTAO}}</a>
+  <p>{{RODAPE}}</p>
+</footer>
+
+<script>
+  // parallax: move cada camada do topo numa velocidade; não roda pra quem pede menos movimento
+  const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const camadas = [...document.querySelectorAll('[data-velocidade]')];
+  function mover() {
+    const y = window.scrollY;
+    if (y > window.innerHeight * 1.4) return;
+    camadas.forEach(c => { c.style.transform = 'translate3d(0,' + (y * parseFloat(c.dataset.velocidade)) + 'px,0)'; });
+  }
+  if (!calmo) { window.addEventListener('scroll', mover, { passive: true }); mover(); }
+  // seções surgem quando entram na tela
+  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visivel'); obs.unobserve(e.target); } }), { threshold: 0.15 });
+  document.querySelectorAll('.surge').forEach(s => obs.observe(s));
+  // lista de espera: só mostra a mensagem; nada é enviado
+  document.getElementById('form-lista').addEventListener('submit', ev => { ev.preventDefault(); document.getElementById('ok-lista').style.display = 'block'; });
+</script>
+</body>
+</html>
